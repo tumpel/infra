@@ -39,7 +39,7 @@ resource "cloudflare_zero_trust_access_application" "browser" {
   account_id                = var.account_id
   name                      = "tumpel browser pages ${var.stage}"
   type                      = "self_hosted"
-  session_duration          = "24h"
+  session_duration          = "720h"
   app_launcher_visible      = false
   allowed_idps              = [var.otp_idp_id]
   auto_redirect_to_identity = true
