@@ -102,3 +102,37 @@ resource "cloudflare_r2_bucket_event_notification" "current_release" {
     description = "Tells the control plane a release was published, so it sends every Online host ReleasePublished"
   }]
 }
+
+resource "cloudflare_queue" "tool_versions" {
+  account_id = var.account_id
+  queue_name = "tumpel-tool-versions-${var.stage}"
+}
+
+resource "cloudflare_queue" "tool_versions_dead_letter" {
+  account_id = var.account_id
+  queue_name = "${cloudflare_queue.tool_versions.queue_name}-dlq"
+}
+
+resource "cloudflare_r2_bucket_event_notification" "tool_versions" {
+  account_id  = var.account_id
+  bucket_name = cloudflare_r2_bucket.sessions.name
+  queue_id    = cloudflare_queue.tool_versions.queue_id
+
+  rules = [{
+    actions = ["PutObject"]
+    prefix  = "tool-versions/"
+  }]
+}
+
+resource "cloudflare_r2_bucket_cors" "sessions" {
+  account_id  = var.account_id
+  bucket_name = cloudflare_r2_bucket.sessions.name
+
+  rules = [{
+    allowed = {
+      methods = ["PUT"]
+      origins = ["https://${local.app_hostname}", "https://${local.dashboard_hostname}"]
+      headers = ["content-type", "x-amz-checksum-sha256"]
+    }
+  }]
+}
