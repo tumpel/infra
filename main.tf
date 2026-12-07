@@ -90,6 +90,16 @@ resource "cloudflare_queue" "releases_dead_letter" {
   queue_name = "${cloudflare_queue.releases.queue_name}-dlq"
 }
 
+resource "cloudflare_queue" "session_archive" {
+  account_id = var.account_id
+  queue_name = "tumpel-session-archive-${var.stage}"
+}
+
+resource "cloudflare_queue" "session_archive_dead_letter" {
+  account_id = var.account_id
+  queue_name = "${cloudflare_queue.session_archive.queue_name}-dlq"
+}
+
 resource "cloudflare_r2_bucket_event_notification" "current_release" {
   account_id  = var.account_id
   bucket_name = cloudflare_r2_bucket.releases.name
