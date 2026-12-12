@@ -1,9 +1,10 @@
 locals {
-  stage_prefix       = var.stage == "prod" ? "" : "${var.stage}."
-  api_hostname       = "api.${local.stage_prefix}${var.zone_name}"
-  app_hostname       = "app.${local.stage_prefix}${var.zone_name}"
-  dashboard_hostname = var.stage == "prod" ? var.zone_name : "${var.stage}.${var.zone_name}"
-  issuer_hostname    = "id.${local.stage_prefix}${var.zone_name}"
+  stage_prefix         = var.stage == "prod" ? "" : "${var.stage}."
+  api_hostname         = "api.${local.stage_prefix}${var.zone_name}"
+  app_hostname         = "app.${local.stage_prefix}${var.zone_name}"
+  dashboard_hostname   = var.stage == "prod" ? var.zone_name : "${var.stage}.${var.zone_name}"
+  issuer_hostname      = "id.${local.stage_prefix}${var.zone_name}"
+  proof_model_hostname = "proof-model.${local.stage_prefix}${var.zone_name}"
 }
 
 data "cloudflare_zone" "this" {
@@ -48,4 +49,12 @@ resource "cloudflare_workers_custom_domain" "issuer" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+resource "cloudflare_workers_custom_domain" "proof_model" {
+  provider   = cloudflare.bootstrap
+  account_id = var.account_id
+  zone_id    = data.cloudflare_zone.this.id
+  hostname   = local.proof_model_hostname
+  service    = "tumpel-infra-${var.stage}"
 }
