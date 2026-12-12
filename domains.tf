@@ -52,6 +52,7 @@ resource "cloudflare_workers_custom_domain" "issuer" {
 }
 
 resource "cloudflare_workers_custom_domain" "proof_model" {
+  count      = var.stage == "dev" ? 1 : 0
   provider   = cloudflare.bootstrap
   account_id = var.account_id
   zone_id    = data.cloudflare_zone.this.id
