@@ -20,3 +20,13 @@ The command verifies the OpenTofu download against its published SHA-256 checksu
 ## Proof model Worker
 
 `infra-worker/` owns `tumpel-infra-dev`. It serves `POST /proof-model/v1/chat/completions` on `proof-model.dev.tumpel.dev` and answers 204 to other requests. Deploy it from this checkout with `npx wrangler deploy --config infra-worker/wrangler.jsonc`.
+
+## Guest Ubuntu package pins
+
+Run the resolver on Linux with Node.js 22 or later, `dpkg-deb`, `tar`, and `unsquashfs` available on `PATH`. Pass the guest's root package names as a JSON array of strings and the two Ubuntu 24.04 base rootfs squashfs files pinned by the guest image builder. The order of the package names is significant.
+
+```sh
+npm run guest-packages-resolve -- roots.json amd64.squashfs arm64.squashfs guest-packages.mjs
+```
+
+The output exports `UBUNTU_PACKAGES` for the control-plane guest image builder. The resolver reads the Ubuntu archives and Launchpad publication history and caches downloaded `.deb` files under `$TUMPEL_IMAGE_DIR/packages`, defaulting to `~/development/.tmp/tumpel-images/packages`.

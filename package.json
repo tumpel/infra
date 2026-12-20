@@ -5,7 +5,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "apply": "node npm-scripts/apply.mjs"
+    "apply": "node npm-scripts/apply.mjs",
+    "guest-packages-resolve": "node npm-scripts/guest-packages-resolve.mjs"
   },
   "devDependencies": {
     "wrangler": "4.166.0"
