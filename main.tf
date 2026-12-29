@@ -66,6 +66,42 @@ resource "cloudflare_r2_bucket" "sessions" {
   }
 }
 
+resource "cloudflare_r2_bucket_lifecycle" "sessions" {
+  count = var.stage == "dev" ? 1 : 0
+
+  account_id  = var.account_id
+  bucket_name = cloudflare_r2_bucket.sessions.name
+
+  rules = [
+    {
+      id      = "Default Multipart Abort Rule"
+      enabled = true
+      conditions = {
+        prefix = ""
+      }
+      abort_multipart_uploads_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 604800
+        }
+      }
+    },
+    {
+      id      = "Delete old transcripts of the live tenant"
+      enabled = true
+      conditions = {
+        prefix = "13648761-0cbe-413a-9edf-989c480ef4dd/transcripts/"
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 86400
+        }
+      }
+    }
+  ]
+}
+
 resource "cloudflare_r2_bucket" "releases" {
   account_id = var.account_id
   name       = "tumpel-releases-${var.stage}"
